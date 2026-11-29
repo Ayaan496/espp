@@ -527,6 +527,14 @@ bool Domain::createBuiltinWritersAndReaders(Participant &part) {
       ReaderProxy{{part.m_guidPrefix, ENTITYID_SPDP_BUILTIN_PARTICIPANT_READER},
                   LocatorIPv4(getBuiltInMulticastLocator()),
                   false});
+  spdpWriter->addNewMatchedReader(
+      ReaderProxy{{part.m_guidPrefix, ENTITYID_SPDP_BUILTIN_PARTICIPANT_READER},
+                  LocatorIPv4(FullLengthLocator::createUDPv4Locator(
+                    m_localIpAddress[0], m_localIpAddress[1],
+                    m_localIpAddress[2], 255, 
+                    getBuiltInMulticastPort())),
+                  false});
+  
 
   TopicData spdpReaderAttributes;
   spdpReaderAttributes.endpointGuid = {part.m_guidPrefix, ENTITYID_SPDP_BUILTIN_PARTICIPANT_READER};
