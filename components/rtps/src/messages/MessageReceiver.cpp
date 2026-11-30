@@ -421,6 +421,7 @@ bool MessageReceiver::processAckNackSubmessage(MessageProcessingInfo &msgInfo,
   Writer *writer = mp_part->getWriter(submsgAckNack.writerId, writerGen);
   if (writer != nullptr) {
     writer->onNewAckNackIfCurrent(writerGen, submsgAckNack, sourceState.sourceGuidPrefix);
+    mp_part->refreshRemoteParticipantLiveliness(sourceState.sourceGuidPrefix);
     return true;
   } else {
     return false;
