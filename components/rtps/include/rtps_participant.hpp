@@ -263,6 +263,12 @@ public:
   ///         when the engine's writer pool is exhausted).
   bool add_writer(const WriterConfig &config);
 
+  /// Remove a publishing endpoint previously added with add_writer(). Peers are
+  /// told it is gone (SEDP disposal); the participant itself stays discovered.
+  /// \param topic The topic name used in add_writer().
+  /// \return True if the writer existed and was removed.
+  bool remove_writer(const std::string &topic);
+
   /// Add a subscribing endpoint.
   /// \param config The reader configuration.
   /// \return True on success (false when not started or when the engine's
@@ -900,11 +906,11 @@ protected:
   /// address and the prefix length of its network (auto-detecting on the host).
   bool resolve_interface(std::array<uint8_t, 4> &ip_bytes, uint8_t &prefix_length) const;
 
-  /// Rollback helpers for partially-built composite endpoints (services /
-  /// actions): remove a previously added writer/reader so a failed composite
-  /// leaves no announced endpoint and no consumed dedicated-port ration slot
-  /// behind. Both lock mutex_ internally - callers must NOT hold it.
-  bool remove_writer(const std::string &topic);
+  /// Rollback helper for partially-built composite endpoints (services /
+  /// actions): remove a previously added reader so a failed composite leaves
+  /// no announced endpoint and no consumed dedicated-port ration slot behind.
+  /// Locks mutex_ internally - callers must NOT hold it. (remove_writer() is
+  /// public, above.)
   bool remove_reader(const std::string &topic);
 
   Config config_;
