@@ -33,6 +33,7 @@ Author: i11 - Embedded Software, RWTH Aachen University
 #include "rtps/utils/Log.hpp"
 #include <algorithm>
 #include <array>
+#include <cstring>
 #include <mutex>
 #include <span>
 
@@ -151,6 +152,12 @@ void SEDPAgent::rememberRemoteWriter(const TopicData &writerData) {
 }
 
 void SEDPAgent::rememberRemoteReader(const TopicData &readerData) {
+#ifdef RTPS_NO_RPC
+  if (strncmp(readerData.topicName, "rq/", 3) == 0 ||
+      strncmp(readerData.topicName, "rr/", 3) == 0) {
+    return;
+  }
+#endif
   TopicDataCompressed record(readerData);
   record.unicastLocator = endpointUnicastLocator(m_part, readerData); // see above
   rememberRemoteReader(record);
